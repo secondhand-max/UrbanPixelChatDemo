@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UrbanPixel Chat Demo</title>
+<style>
+body {font-family: Arial,sans-serif; margin:0; padding:0; display:flex; justify-content:center; align-items:center; height:100vh; background:#f2f2f2;}
+.chat-container {width:400px; height:600px; background:#fff; border-radius:20px; box-shadow:0 4px 15px rgba(0,0,0,0.15); display:flex; flex-direction:column; overflow:hidden;}
+.header {background:#000; color:#fff; padding:15px; text-align:center; font-weight:bold; display:flex; justify-content:space-between; align-items:center;}
+.toggle-btn {background:#fff; color:#000; border:none; border-radius:10px; padding:5px 10px; cursor:pointer; font-size:12px;}
+.messages {flex:1; padding:15px; overflow-y:auto;}
+.msg {max-width:75%; padding:10px 14px; margin-bottom:12px; border-radius:12px; line-height:1.4em; font-size:14px;}
+.bot {background:#e6e6e6; align-self:flex-start;}
+.user {background:#0078ff; color:white; align-self:flex-end;}
+.options {display:flex; flex-wrap:wrap; gap:10px; padding:10px; border-top:1px solid #ddd; background:#fafafa;}
+.option-btn {flex:1 1 45%; padding:10px; background:#000; color:white; text-align:center; border-radius:10px; cursor:pointer; font-size:14px;}
+.option-btn:hover {background:#333;}
+</style>
+</head>
+<body>
+<div class="chat-container">
+<div class="header">UrbanPixel Demo <button class="toggle-btn" id="toggleMode">Switch Mode</button></div>
+<div class="messages" id="messages"></div>
+<div class="options" id="options"></div>
+</div>
+<script>
+let mode='WhatsApp';
+const messages=document.getElementById('messages');
+const options=document.getElementById('options');
+const toggleBtn=document.getElementById('toggleMode');
+toggleBtn.onclick=()=>{mode=mode==='WhatsApp'?'Instagram':'WhatsApp';toggleBtn.textContent='Switch Mode'; botMessage(`Mode switched to ${mode}`);};
+function botMessage(text){const div=document.createElement('div');div.className='msg bot';div.textContent=text;messages.appendChild(div);messages.scrollTop=messages.scrollHeight;}
+function userMessage(text){const div=document.createElement('div');div.className='msg user';div.textContent=text;messages.appendChild(div);messages.scrollTop=messages.scrollHeight;}
+function setOptions(list){options.innerHTML=''; list.forEach(opt=>{const btn=document.createElement('div'); btn.className='option-btn'; btn.textContent=opt.label; btn.onclick=opt.action; options.appendChild(btn);});}
+botMessage('👋 Hey! Welcome to UrbanPixel Chat Automation Demo');
+botMessage('Friendly Café Mode active ☕');
+setOptions([
+{label:'View Menu', action:()=>{userMessage('View Menu');botMessage('Here is our menu:\\n- Latte – 250\\n- Cappuccino – 220\\n- Mocha – 300');}},
+{label:'Order Flow', action:()=>startOrder()},
+{label:'Booking Flow', action:()=>startBooking()},
+{label:'Human Handoff', action:()=>handoff()}
+]);
+function startOrder(){userMessage('Order Flow');botMessage('Great! Pick a drink:'); setOptions([
+{label:'Latte', action:()=>pickDrink('Latte')},
+{label:'Cappuccino', action:()=>pickDrink('Cappuccino')},
+{label:'Mocha', action:()=>pickDrink('Mocha')}
+]);}
+function pickDrink(drink){userMessage(drink);botMessage(`You picked ${drink}. Choose size:`); setOptions([
+{label:'Small', action:()=>pickSize(drink,'Small')},
+{label:'Medium', action:()=>pickSize(drink,'Medium')},
+{label:'Large', action:()=>pickSize(drink,'Large')}
+]);}
+function pickSize(drink,size){userMessage(size);botMessage(`Size ${size} ${drink}. Payment method?`); setOptions([
+{label:'M-PESA', action:()=>payment(drink,size,'M-PESA')},
+{label:'Cash', action:()=>payment(drink,size,'Cash')},
+{label:'Card', action:()=>payment(drink,size,'Card')}
+]);}
+function payment(drink,size,method){userMessage(method);botMessage(`Payment via ${method} selected. Your ${size} ${drink} is being prepared!`); botMessage('Order complete ✔'); setOptions([]);}
+function startBooking(){userMessage('Booking Flow');botMessage('What would you like to book?'); setOptions([
+{label:'Table', action:()=>bookingType('Table')},
+{label:'Event Slot', action:()=>bookingType('Event Slot')}
+]);}
+function bookingType(type){userMessage(type);botMessage(`Booking ${type}. What time works for you?`); setOptions([]);}
+function handoff(){userMessage('Human Handoff');botMessage('Connecting you to a human agent...'); botMessage('@StaffName has joined 💬'); setOptions([]);}
+</script>
+</body>
+</html>
